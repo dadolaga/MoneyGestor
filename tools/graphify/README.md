@@ -61,8 +61,9 @@ Gli strumenti non cambiano frontend, backend, database, dipendenze npm/NuGet o c
 ## Cosa esegue il comando
 
 1. Usa uv nel PATH oppure lo scarica dalla release ufficiale Astral per Windows x64.
-2. Crea un ambiente isolato con un Python disponibile >= 3.10; uv può scaricarne uno
-   se necessario. Non occorre attivare l'ambiente o installare Python nel PATH.
+2. Crea un ambiente isolato con un Python compatibile con l'ultima versione di Graphify
+   (requisito letto da PyPI); uv può scaricarne uno se necessario. Un ambiente esistente non più
+   compatibile viene ricreato. Non occorre attivare l'ambiente o installare Python nel PATH.
 3. Aggiorna il pacchetto ufficiale **`graphifyy`** all'ultima versione stabile disponibile
    su PyPI, aggiornando le dipendenze richieste. Confronta poi la versione installata con
    quella pubblicata su PyPI: una vecchia versione compatibile con il Python locale non
@@ -87,6 +88,11 @@ Per ricostruire tutto senza scaricare aggiornamenti, dopo almeno una generazione
 ```
 
 ## Consultazione quotidiana
+
+`Query`, `Explain`, `Path` e `Affected` confrontano prima l'impronta dei sorgenti: se il grafo è
+vecchio lo rigenerano offline (alcuni secondi) e poi rispondono. Se la rigenerazione fallisce,
+avvisano che la risposta arriva da un grafo non aggiornato. L'uso di Graphify è obbligatorio per
+ogni assistente AI: la regola è in [AGENTS.md](../../AGENTS.md#code-navigation-with-graphify-mandatory).
 
 ```powershell
 # Apri l'ultima generazione senza rigenerare.
@@ -140,7 +146,7 @@ per il ponte HTTP vengono lette e controllate rotte e firme, non interpretati qu
 La modalità automatica è deliberatamente **solo codice**: Markdown, immagini e PDF non
 ricevono analisi semantica. Le guide rimangono consultabili nel repository. Non vengono
 usati modelli, chiavi API, servizi cloud, database live o dati finanziari.
-Il tool non installa hook Git né riscrive automaticamente le istruzioni degli assistenti.
+Il tool non installa hook Git, server MCP né riscrive automaticamente le istruzioni degli assistenti.
 
 ## Verifica degli strumenti
 

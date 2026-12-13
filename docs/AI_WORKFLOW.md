@@ -23,17 +23,27 @@ to reload them automatically. Within the same directory, `AGENTS.override.md` ta
 Reference: [official OpenAI documentation on AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 
 For another assistant, explicitly ask it to read the shared guide and the guide for the relevant area.
-There is no need to duplicate these instructions in product-specific files. If personal instructions
+Product-specific files only point to the shared guide and repeat the Graphify requirement; keep the
+rules themselves in AGENTS.md:
+
+| Assistant | File |
+| --- | --- |
+| Codex and other AGENTS.md readers | [AGENTS.md](../AGENTS.md) |
+| Claude Code | [CLAUDE.md](../CLAUDE.md) |
+| Gemini CLI | [GEMINI.md](../GEMINI.md) |
+| GitHub Copilot | [copilot-instructions.md](../.github/copilot-instructions.md) |
+| Cursor | [graphify.mdc](../.cursor/rules/graphify.mdc) |
+
+If personal instructions
 or overrides exist, check that they do not restore a broader frontend checklist without an explicit
 request from the owner.
 
 ## AI workflow
 
-For cross-file navigation, the optional [Graphify workflow](../tools/graphify/README.md)
-provides a shared frontend/backend code graph and source-derived HTTP links. Generate it
-with `./graphify.ps1`, inspect freshness with `./graphify.ps1 Status`, and query with
-`./graphify.ps1 Query "symbol"`. Generated tools and graphs live in Git-ignored `.graphify/`.
-Verify findings against source files; Graphify does not replace the instructions or build checks.
+Every assistant must use the [Graphify workflow](../tools/graphify/README.md) to locate code before
+reading files, to save tokens; the rules are in [AGENTS.md](../AGENTS.md#code-navigation-with-graphify-mandatory).
+Query commands refresh a stale graph automatically. Generated tools and graphs live in Git-ignored
+`.graphify/`. Graphify does not replace the instructions or build checks.
 
 1. Read the applicable instructions and inspect Git status without changing it.
 2. Identify the actual files, routes and dependencies involved; look for reusable implementations.

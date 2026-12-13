@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import urllib.request
@@ -41,6 +42,24 @@ def fingerprint(root):
             digest.update(name.encode('utf-8'))
             digest.update(absolute.read_bytes())
     return digest.hexdigest()
+
+
+def tls_context():
+    """Verified TLS using the Windows stores, loaded one certificate at a time.
+
+    Python's bulk load of those stores fails on some machines with INVALID_CERTIFICATE.
+    """
+    if not hasattr(ssl, 'enum_certificates'):
+        return ssl.create_default_context()
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    for store in ('CA', 'ROOT'):
+        for der, encoding, trust in ssl.enum_certificates(store):
+            if encoding == 'x509_asn' and (trust is True or ssl.Purpose.SERVER_AUTH.oid in trust):
+                try:
+                    context.load_verify_locations(cadata=der)
+                except ssl.SSLError:
+                    continue
+    return context
 
 
 def run(cli, root, out, *args):
@@ -106,7 +125,7 @@ def make_self_contained(page, state, offline):
             if offline:
                 raise ValueError('Visualizer cache is missing. Run without -Offline once.')
             asset.parent.mkdir(exist_ok=True)
-            with urllib.request.urlopen(url, timeout=60) as response:
+            with urllib.request.urlopen(url, timeout=60, context=tls_context()) as response:
                 payload = response.read()
         else:
             payload = asset.read_bytes()
@@ -172,7 +191,7 @@ def build(root, out, offline=False):
     work = state / 'build'
     latest_verified = None
     if not offline:
-        with urllib.request.urlopen('https://pypi.org/pypi/graphifyy/json', timeout=30) as response:
+        with urllib.request.urlopen('https://pypi.org/pypi/graphifyy/json', timeout=30, context=tls_context()) as response:
             package = json.load(response)['info']
         latest_verified = package['version']
         if version('graphifyy') != latest_verified:
