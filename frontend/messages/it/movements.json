@@ -171,9 +171,6 @@
             "expenses": "Uscite",
             "empty": "Nessun dato da visualizzare nel periodo selezionato."
         },
-        "recent": {
-            "title": "Ultimi movimenti rapidi"
-        },
         "mobile": {
             "quickTitle": "Nuovo movimento rapido",
             "quickDescription": "Inserisci i dati essenziali e continua",

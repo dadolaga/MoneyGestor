@@ -171,9 +171,6 @@
             "expenses": "Expenses",
             "empty": "No data to display in the selected period."
         },
-        "recent": {
-            "title": "Recent quick transactions"
-        },
         "mobile": {
             "quickTitle": "New quick movement",
             "quickDescription": "Enter the essentials and continue",

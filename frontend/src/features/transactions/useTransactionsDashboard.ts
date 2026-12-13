@@ -23,7 +23,6 @@ export function useTransactionsDashboard() {
     });
     const [rows, setRows] = useState<ApiTransaction[]>([]);
     const [overview, setOverview] = useState<TransactionOverview>();
-    const [recent, setRecent] = useState<ApiTransaction[]>([]);
     const [wallets, setWallets] = useState<ApiWallet[]>([]);
     const [types, setTypes] = useState<ApiTransactionType[]>([]);
     const [total, setTotal] = useState(0);
@@ -109,13 +108,9 @@ export function useTransactionsDashboard() {
             setSummaryLoading(true);
             setSummaryError('');
             try {
-                const [nextOverview, nextRecent] = await Promise.all([
-                    apiClient.transactionOverview(filters, controller.signal),
-                    apiClient.transactions({ ...filters, page: 1, pageSize: 4, sortBy: 'Date', direction: 'Descending' }, controller.signal),
-                ]);
+                const nextOverview = await apiClient.transactionOverview(filters, controller.signal);
                 if (controller.signal.aborted) return;
                 setOverview(nextOverview);
-                setRecent(nextRecent.items);
             } catch (cause) {
                 if (!controller.signal.aborted)
                     setSummaryError(
@@ -157,7 +152,6 @@ export function useTransactionsDashboard() {
         resetHandler,
         rows,
         overview,
-        recent,
         wallets,
         types,
         categoryCreatedHandler,

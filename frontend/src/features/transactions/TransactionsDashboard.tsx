@@ -130,7 +130,6 @@ export function TransactionsDashboard() {
                 >
                     <TransactionCategoriesCard {...analytics} types={types} />
                     <TransactionWeeklyCard {...analytics} />
-                    {/* <TransactionsRecent rows={recent} loading={summaryLoading} failed={analytics.failed} {...actions} /> */}
                 </aside>
             </div>
             <ConfirmDeleteDialog

@@ -47,7 +47,8 @@ Read the [README](README.md), [conventions](README_DEV.md) and
 - `src/components/app/app-shell.tsx`: dashboard shell shared by desktop and mobile.
 - `src/lib/api/client.ts`: shared Promise-based client for all `/api/v1` account and resource calls.
 - `src/i18n` and `messages/en`, `messages/it`: navigation and local dictionaries.
-- `src/component` and `src/context`: legacy areas to retain while they have consumers.
+- `src/components/ui/icons.tsx` and `icon-data.ts`: local icon catalog; icons are never downloaded at runtime.
+- `src/app/[locale]/(legacy)`: the only remaining MUI pages.
 
 Follow the actual route imports: a fixture preview does not prove that the live page uses that
 component. Change the real flow involved in the request.
@@ -55,7 +56,7 @@ component. Change the real flow involved in the request.
 ## Implementing UI and state
 
 The current stack is Next.js 15, React 19, TypeScript, Tailwind v4, local React/HTML UI primitives and next-intl.
-MUI remains temporarily in legacy areas. Do not add it to migrated slices or introduce TanStack.
+MUI remains temporarily in the `(legacy)` pages. Do not add it to migrated slices or introduce TanStack.
 Routing remains the responsibility of Next.js App Router; use the locale-aware navigation wrapper
 in multilingual features.
 

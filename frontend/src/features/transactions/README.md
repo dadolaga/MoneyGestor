@@ -44,7 +44,7 @@ and keep a selected category visible. No separate merchant field is stored by th
 Calendar labels and selected-date text in the editor and date filters use the shared
 `useCalendarDateFormatting` hook. It formats local calendar dates without inheriting the server's
 time zone: converting local midnight to UTC could otherwise show the previous day or month in production.
-Movement dates in desktop/mobile lists, recent movements and weekly chart ranges use the same
+Movement dates in desktop/mobile lists and weekly chart ranges use the same
 formatter through `useTransactionFormatting`. API dates (`YYYY-MM-DD`) remain calendar dates throughout
 display; no time-zone conversion is applied and create/update payloads are unchanged.
 The shared `Calendar` follows the active interface language for the first day of the week:
@@ -60,16 +60,15 @@ and [API contracts](../../../../backend/docs/07-api-reference.md).
 | --- | --- |
 | TransactionsHeader.tsx | Ordinary creation action and complete-period server CSV download |
 | TransactionSummary.tsx | Overview totals, previous-period comparison and 12 daily-data miniatures |
-| TransactionsFilters.tsx | Date/wallet/kind/category/search filters, shared with overview/recent/export |
+| TransactionsFilters.tsx | Date/wallet/kind/category/search filters, shared with overview/export |
 | TransactionsList.tsx, TransactionsPagination.tsx | Server pagination and sorting, desktop/mobile presentation |
 | TransactionCategoriesCard.tsx, TransactionWeeklyCard.tsx | Server expense distribution and seven-day blocks |
-| TransactionsRecent.tsx | Latest four filtered movements, with the same row actions |
 | TransactionActions.tsx, TransactionDisplay.tsx | Existing menu primitives, canonical category icons/colors and amounts |
 | TransactionEditorDialog.tsx | Shared React Hook Form for creation/editing, API field errors |
 | TransactionKindFields.tsx, TransactionDetailsFields.tsx, TransactionAdditionalFields.tsx | Kind, financial fields and notes (up to the existing API limit of 2000) |
 | TransactionMobileFields.tsx | Mobile wallet/category pickers and date sheet using shared native sheets and calendar |
 | transaction-editor-model.ts | Shared form defaults and date validation |
-| useTransactionsDashboard.ts | Metadata, paginated rows, overview, recent rows, cancellation and refresh |
+| useTransactionsDashboard.ts | Metadata, paginated rows, overview, cancellation and refresh |
 | TransactionsPreview.tsx, model.ts, adapter.ts | Fixture development catalog, separate from the live flow |
 
 Category creation persists name, parent, icon, color, description, keywords and report preference,
@@ -83,7 +82,7 @@ negative source value; the editor displays its magnitude and submits a positive 
 The recurrence switch is disabled and labelled "To be implemented". No schedule editor, recurrence
 request, backend scheduler or recurrence persistence is provided. Receipts and drafts remain excluded.
 
-After writes, rows, wallets, types, overview and recent rows are refreshed. The browser never loads
+After writes, rows, wallets, types and overview are refreshed. The browser never loads
 all movement pages for analytics or export. English/Italian dictionaries cover field errors, session
 expiry, security failures, conflicts and domain errors without clearing entered form values.
 
