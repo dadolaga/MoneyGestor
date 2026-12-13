@@ -23,13 +23,15 @@ and top sheets documented in the [transactions guide](../transactions/README.md)
 With no categories, income/expense/transfer shortcuts remain
 available; loading and metadata errors still use the shared editor's states. Add wallet remains
 available through the existing wallet editor. There is no separate mobile route or financial logic.
-Creating a category reloads metadata from the API so shortcuts keep the server's alphabetical order.
+Creating a category reloads only the categories from the API so shortcuts keep the server's alphabetical order.
 
 - `useDashboard.ts` loads the selected calendar month's overview and six most recent movements,
-  with cancellation, loading/error states and retry. Wallets and categories load separately.
+  with cancellation, loading/error states and retry. Wallets and categories load separately:
+  saving a movement refreshes period data and wallets, not categories.
 - `DashboardSummary.tsx` shows current wealth, monthly income, expenses and savings. Period totals,
   daily sparklines and previous-month comparisons use the existing transactions overview API.
-- `DashboardMonthlyChart.tsx` shows daily income/expenses and selects the month for period data.
+- `DashboardMonthlyChart.tsx` shows daily income/expenses and selects the month for period data;
+  its Recharts drawing in `DashboardMonthlyAreas.tsx` loads separately from the page.
 - `DashboardRecent.tsx` reuses movement display helpers and the shared table.
 - Wealth distribution reuses `WealthDistribution` from wallets, including its signed-balance guard.
 - Header and quick actions open the existing wallet/movement editors. Quick actions preselect income,

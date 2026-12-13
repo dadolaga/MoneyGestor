@@ -36,9 +36,8 @@ This policy replaces previous extended verification checklists for ordinary AI w
 
 ## Reading and structure
 
-Read the [README](README.md), [conventions](README_DEV.md) and
-[frontend guide](../backend/docs/05-frontend.md); for integrations, read the
-[API contract](../backend/docs/07-api-reference.md).
+Read the [project overview](../README.md) and the `README.md` of the feature you change, next to its code;
+for integrations, read the [API contract](../docs/openapi/v1.json).
 
 - `src/app/[locale]`: Next.js App Router routes and layouts; keep pages thin.
 - `src/features`: components, view models and adapters for the affected feature.
@@ -47,6 +46,8 @@ Read the [README](README.md), [conventions](README_DEV.md) and
 - `src/components/app/app-shell.tsx`: dashboard shell shared by desktop and mobile.
 - `src/lib/api/client.ts`: shared Promise-based client for all `/api/v1` account and resource calls.
 - `src/i18n` and `messages/en`, `messages/it`: navigation and local dictionaries.
+- `src/types/feature-state.ts`: `FeatureState`, the single type for the state of a request. Do not define another one.
+- `src/test`: typed API fixtures for tests; `src/lib/fixtures` belongs to the design-system previews.
 - `src/components/ui/icons.tsx` and `icon-data.ts`: local icon catalog; icons are never downloaded at runtime.
 
 Follow the actual route imports: a fixture preview does not prove that the live page uses that
@@ -62,6 +63,11 @@ in multilingual features.
 Reuse semantic tokens in `src/app/globals.css`, primitives and shared variants. Preserve light/dark
 themes and configurable brand red; do not create a separate palette or visual language per page.
 For the homepage, also use `src/styles/marketing.css` and homepage specifications when available.
+Homepage and authentication components import their own styles; `globals.css` holds only what every page
+needs. Stylesheet order between routes is not guaranteed: rules that override another file need a more
+specific selector.
+Load Recharts components with `next/dynamic` and `ssr: false`, keeping each chart in its own file
+inside a container that already reserves its space.
 Tailwind Preflight stays disabled: existing styles rely on browser defaults.
 
 Migrate complete vertical slices. Desktop and mobile share logic, fields and state; adapt the layout
@@ -90,6 +96,11 @@ for authentication, session handling and financial resources.
 Use React Hook Form for state, errors and submission in new forms. Convert runtime values explicitly:
 a TypeScript cast does not convert a string. Normalize amounts once at the presentation boundary
 using the active locale and shared helpers.
+Read amounts with `parseLocalizedAmount`: a lone group separator of the active locale followed by exact
+groups of three digits means thousands, so `1.500` is 1500 in Italian while `12.50` stays 12.5.
+Display them with `useMoneyFormatter` and prefill inputs with a text the parser reads back unchanged.
+Keep conversions between form values and API requests in plain modules, outside the dialog component.
+After a write, reload only the data that write can change.
 
 ## Languages, dates and conventions
 
@@ -101,8 +112,11 @@ using the active locale and shared helpers.
 - Import navigation from `src/i18n/navigation.ts`, preserving routes and queries on locale changes.
 - In the product, ask for confirmation before changing language when a form has unsaved changes.
 - Do not translate user-entered names and descriptions.
-- Follow naming, hook ordering and import type conventions in README_DEV.md; avoid `any` and casts
-  used solely to hide incompatibilities.
+- Name components in PascalCase, hooks with `use`, event functions with a `Handler` suffix and booleans with
+  `is`, `has`, `show` or `open`. Use `import type` for types.
+- Order a component as: context and routing hooks, state and refs, effects, loading functions, helpers,
+  `...Handler` functions, render functions, JSX.
+- Avoid `any` and casts used solely to hide incompatibilities.
 
 Do not remove a legacy dependency until a search across the entire frontend confirms it has no
 consumers. Update available guides when a slice changes status, distinguishing live features,

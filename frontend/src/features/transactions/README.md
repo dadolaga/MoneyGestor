@@ -39,7 +39,7 @@ Shared notifications use a native top-layer popover above dialogs and sheets, in
 their container follows the active modal so notification controls remain interactive.
 Category lists in the editor, filters and parent picker preserve the alphabetical order returned by
 `GET /api/v1/transaction-types`. The backend orders by name using the database collation, then ID for ties.
-Creating a category reloads metadata from the API to preserve this order. Category shortcuts reuse the first four categories
+Creating a category reloads the categories from the API to preserve this order. Category shortcuts reuse the first four categories
 and keep a selected category visible. No separate merchant field is stored by the current API.
 Calendar labels and selected-date text in the editor and date filters use the shared
 `useCalendarDateFormatting` hook. It formats local calendar dates without inheriting the server's
@@ -53,8 +53,7 @@ On wide desktop layouts, the list fills the remaining page height and only its r
 the title, column headings and pagination stay visible. Narrow layouts bound the list to 60dvh
 while keeping normal page scrolling for the stacked summaries and charts.
 The weekly chart fills its card's available height below the heading and legend, with a minimum plot height of 140px.
-See the [backend specification and delivery status](../../../../backend/docs/transactions-dashboard/README.md)
-and [API contracts](../../../../backend/docs/07-api-reference.md).
+See the [API contract](../../../../docs/openapi/v1.json).
 
 | Files | Responsibility |
 | --- | --- |
@@ -63,11 +62,12 @@ and [API contracts](../../../../backend/docs/07-api-reference.md).
 | TransactionsFilters.tsx | Date/wallet/kind/category/search filters, shared with overview/export |
 | TransactionsList.tsx, TransactionsPagination.tsx | Server pagination and sorting, desktop/mobile presentation |
 | TransactionCategoriesCard.tsx, TransactionWeeklyCard.tsx | Server expense distribution and seven-day blocks |
+| TransactionCategoriesPie.tsx, TransactionWeeklyBars.tsx | Recharts drawings, loaded separately from the page |
 | TransactionActions.tsx, TransactionDisplay.tsx | Existing menu primitives, canonical category icons/colors and amounts |
 | TransactionEditorDialog.tsx | Shared React Hook Form for creation/editing, API field errors |
 | TransactionKindFields.tsx, TransactionDetailsFields.tsx, TransactionAdditionalFields.tsx | Kind, financial fields and notes (up to the existing API limit of 2000) |
 | TransactionMobileFields.tsx | Mobile wallet/category pickers and date sheet using shared native sheets and calendar |
-| transaction-editor-model.ts | Shared form defaults and date validation |
+| transaction-editor-model.ts | Form defaults, date validation and conversion between movements, form values and API requests |
 | useTransactionsDashboard.ts | Metadata, paginated rows, overview, cancellation and refresh |
 | TransactionsPreview.tsx, model.ts, adapter.ts | Fixture development catalog, separate from the live flow |
 
@@ -82,7 +82,8 @@ negative source value; the editor displays its magnitude and submits a positive 
 The recurrence switch is disabled and labelled "To be implemented". No schedule editor, recurrence
 request, backend scheduler or recurrence persistence is provided. Receipts and drafts remain excluded.
 
-After writes, rows, wallets, types and overview are refreshed. The browser never loads
+After writes, rows, wallets and overview are refreshed; categories are not, because a movement cannot
+change them. Creating a category reloads only the categories. Previous data stays visible meanwhile. The browser never loads
 all movement pages for analytics or export. English/Italian dictionaries cover field errors, session
 expiry, security failures, conflicts and domain errors without clearing entered form values.
 

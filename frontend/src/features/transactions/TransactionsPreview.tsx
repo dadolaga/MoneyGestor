@@ -50,8 +50,8 @@ export function TransactionsPreview({ state, labels, formatDate, formatMoney }: 
                                             )}
                                         </div>
                                     </TableCell>
-                                    <TableCell>{transaction.walletName ?? '—'}</TableCell>
-                                    <TableCell>{transaction.date ? formatDate(transaction.date) : '—'}</TableCell>
+                                    <TableCell>{transaction.walletName}</TableCell>
+                                    <TableCell>{formatDate(transaction.date)}</TableCell>
                                     <TableCell
                                         className={
                                             transaction.value < 0

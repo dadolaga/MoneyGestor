@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { ArrowLeftRight, Plus } from '@/components/ui/icons';
 import type { ApiTransaction } from '@/lib/api/client';
+import type { FeatureState } from '@/types/feature-state';
 
 import { useWalletFormatting } from './useWalletFormatting';
-import type { DashboardWallet, LoadState, WalletDetailAction } from './wallet-model';
+import type { DashboardWallet, WalletDetailAction } from './wallet-model';
 import { WalletMark } from './WalletDisplay';
 import { WalletMovements } from './WalletMovements';
 
@@ -16,7 +17,7 @@ interface WalletDetailsProps {
     wallet: DashboardWallet;
     wallets: DashboardWallet[];
     movementWalletId?: number;
-    movementState: LoadState<ApiTransaction[]>;
+    movementState: FeatureState<ApiTransaction[]>;
     onAction: (action: WalletDetailAction) => void;
     onRetryMovements: () => void;
 }

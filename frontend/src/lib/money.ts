@@ -3,6 +3,15 @@ const regionByLocale: Record<string, string> = {
     it: 'it-IT',
 };
 
+/** Plain text for an amount field, readable again by parseLocalizedAmount. */
+export function formatAmountInput(value: number, locale: string) {
+    return new Intl.NumberFormat(regionByLocale[locale] ?? locale, {
+        useGrouping: false,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    }).format(value);
+}
+
 /**
  * Accepts either a dot or a comma as the decimal separator. When both are
  * present, uses the active locale to interpret decimal and grouping separators.

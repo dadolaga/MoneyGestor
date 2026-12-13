@@ -1,9 +1,7 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-
+import dynamic from 'next/dynamic';
 import { useTranslations } from 'next-intl';
-import { Cell, Pie, PieChart, ResponsiveContainer } from 'recharts';
 
 import { Card } from '@/components/ui/card';
 import { Banknote, CreditCard, Landmark } from '@/components/ui/icons';
@@ -12,6 +10,9 @@ import { cn } from '@/lib/utils';
 import { useWalletFormatting } from './useWalletFormatting';
 import { walletColor } from './wallet-model';
 import type { DashboardWallet } from './wallet-model';
+
+// Recharts loads separately; the surrounding box already reserves the chart's space.
+const WealthPie = dynamic(() => import('./WealthPie').then((module) => module.WealthPie), { ssr: false });
 
 interface WalletDistributionsProps {
     wallets: DashboardWallet[];
@@ -65,17 +66,6 @@ interface WealthDistributionProps {
 export function WealthDistribution({ distribution, total, canShowDistribution, isLoading, isReady, className }: WealthDistributionProps) {
     const t = useTranslations('WalletsDashboard');
     const { money, percentage, walletBalance } = useWalletFormatting();
-    const [isAnimationActive, setIsAnimationActive] = useState(false);
-
-    useEffect(() => {
-        const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-        function updateAnimationPreference() {
-            setIsAnimationActive(!mediaQuery.matches);
-        }
-        updateAnimationPreference();
-        mediaQuery.addEventListener('change', updateAnimationPreference);
-        return () => mediaQuery.removeEventListener('change', updateAnimationPreference);
-    }, []);
 
     return (
         <Card aria-busy={isLoading} className={cn('@container flex min-h-[260px] min-w-0 flex-col p-5 shadow-none', className)}>
@@ -93,26 +83,7 @@ export function WealthDistribution({ distribution, total, canShowDistribution, i
                             role="img"
                             aria-label={t('distribution.description')}
                         >
-                            <ResponsiveContainer width="100%" height="100%">
-                                <PieChart accessibilityLayer={false}>
-                                    <Pie
-                                        data={distribution}
-                                        dataKey="currentValue"
-                                        nameKey="name"
-                                        innerRadius="70%"
-                                        outerRadius="98%"
-                                        stroke="none"
-                                        isAnimationActive={isAnimationActive}
-                                        animationBegin={0}
-                                        animationDuration={700}
-                                        animationEasing="ease-out"
-                                    >
-                                        {distribution.map((wallet) => (
-                                            <Cell key={wallet.id} fill={walletColor(wallet)} />
-                                        ))}
-                                    </Pie>
-                                </PieChart>
-                            </ResponsiveContainer>
+                            <WealthPie distribution={distribution} />
                             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-[5px]">
                                 <strong className="text-sm tabular-nums @min-[500px]:text-lg">{money(total)}</strong>
                                 <span className="text-xs text-muted-foreground">{t('distribution.total')}</span>

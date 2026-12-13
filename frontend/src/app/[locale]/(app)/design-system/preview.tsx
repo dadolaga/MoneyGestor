@@ -26,6 +26,7 @@ import { Separator } from '@/components/ui/separator';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TransactionsPreview } from '@/features/transactions/TransactionsPreview';
 import { WalletsPreview } from '@/features/wallets/WalletsPreview';
+import { useMoneyFormatter } from '@/hooks/useMoneyFormatter';
 import {
     fixtureForStatus,
     transactionStateFixtures,
@@ -38,6 +39,7 @@ type PreviewFeature = 'wallets' | 'transactions';
 export function DesignSystemPreview() {
     const { resolvedTheme, setTheme } = useTheme();
     const format = useFormatter();
+    const money = useMoneyFormatter();
     const t = useTranslations('DesignSystem');
     const tCommon = useTranslations('Common');
     const tFeatures = useTranslations('FeaturePreview');
@@ -62,7 +64,7 @@ export function DesignSystemPreview() {
                             error: tFeatures('states.error'),
                         },
                     }}
-                    formatMoney={(value) => format.number(value, { style: 'currency', currency: 'EUR' })}
+                    formatMoney={money}
                 />
             );
         }
@@ -85,7 +87,7 @@ export function DesignSystemPreview() {
                     },
                 }}
                 formatDate={(value) => format.dateTime(new Date(value), { dateStyle: 'medium' })}
-                formatMoney={(value) => format.number(value, { style: 'currency', currency: 'EUR' })}
+                formatMoney={money}
             />
         );
     };

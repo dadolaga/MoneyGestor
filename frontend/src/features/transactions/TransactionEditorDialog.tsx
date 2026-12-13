@@ -19,12 +19,12 @@ import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, Plus, Za
 import { CategoryEditorDialog } from '@/features/categories/CategoryEditorDialog';
 import { useIsMobile } from '@/hooks/useMobile';
 import { ApiProblemError, apiClient } from '@/lib/api/client';
-import type { ApiTransaction, ApiTransactionType, ApiWallet, TransactionCreate } from '@/lib/api/client';
+import type { ApiTransaction, ApiTransactionType, ApiWallet } from '@/lib/api/client';
 import { parseLocalizedAmount } from '@/lib/money';
 import { notify } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
 
-import { createTransactionDefaults } from './transaction-editor-model';
+import { createTransactionDefaults, transactionFormValues, transactionRequest } from './transaction-editor-model';
 import type { MovementKind, TransactionFormValues } from './transaction-editor-model';
 import { TransactionAdditionalFields } from './TransactionAdditionalFields';
 import { TransactionDetailsFields } from './TransactionDetailsFields';
@@ -76,26 +76,7 @@ export function TransactionEditorDialog({
     const transferType = types.find(isTransferType);
     const [defaults] = useState<TransactionFormValues>(() =>
         transaction
-            ? {
-                  ...createTransactionDefaults(),
-                  kind:
-                      transaction.type.systemKind === 'Transfer'
-                          ? 'transfer'
-                          : transaction.value > 0
-                            ? 'income'
-                            : 'expense',
-                  amount: new Intl.NumberFormat(locale === 'it' ? 'it-IT' : 'en-GB', {
-                      useGrouping: false,
-                      minimumFractionDigits: 2,
-                      maximumFractionDigits: 2,
-                  }).format(Math.abs(transaction.value)),
-                  date: transaction.date,
-                  description: transaction.description ?? '',
-                  notes: transaction.longDescription ?? '',
-                  walletId: String(transaction.wallet.id),
-                  typeId: String(transaction.type.id),
-                  destinationWalletId: transaction.destination ? String(transaction.destination.id) : '',
-              }
+            ? transactionFormValues(transaction, locale)
             : {
                   ...createTransactionDefaults(
                       balanceWallets.find((wallet) => wallet.id === walletId)?.id ?? balanceWallets[0]?.id,
@@ -188,15 +169,7 @@ export function TransactionEditorDialog({
             setError('root.server', { message: t('missingTransferType') });
             return;
         }
-        const body: TransactionCreate = {
-            description: values.description.trim() || null,
-            longDescription: values.notes.trim() || null,
-            date: values.date,
-            value: values.kind === 'expense' ? -amount : amount,
-            typeId: values.kind === 'transfer' ? transferType!.id : Number(values.typeId),
-            walletId: Number(values.walletId),
-            destinationWalletId: values.kind === 'transfer' ? Number(values.destinationWalletId) : null,
-        };
+        const body = transactionRequest(values, amount, transferType?.id);
         try {
             if (transaction) {
                 await apiClient.updateTransaction(transaction.id, body);

@@ -140,6 +140,7 @@
             "sourceWallet": "From wallet",
             "destinationWallet": "Destination wallet",
             "required": "This field is required.",
+            "cancel": "Cancel",
             "invalidAmount": "Enter an amount greater than zero.",
             "differentWallet": "Choose a different destination wallet.",
             "deleteTitle": "Delete transaction?",

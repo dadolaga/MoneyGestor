@@ -1,7 +1,7 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from 'recharts';
 
 import { ChartContainer } from '@/components/shared/chart-container';
 import { Card } from '@/components/ui/card';
@@ -10,6 +10,9 @@ import type { ApiTransactionType } from '@/lib/api/client';
 
 import type { TransactionAnalyticsProps } from './transaction-analytics';
 import { useTransactionFormatting } from './useTransactionFormatting';
+
+// Recharts loads separately; the figure already reserves the chart's space.
+const TransactionCategoriesPie = dynamic(() => import('./TransactionCategoriesPie').then((module) => module.TransactionCategoriesPie), { ssr: false });
 
 export function TransactionCategoriesCard({ overview, types, loading, failed }: TransactionAnalyticsProps & { types: ApiTransactionType[] }) {
     const t = useTranslations('Movements');
@@ -32,35 +35,7 @@ export function TransactionCategoriesCard({ overview, types, loading, failed }: 
                         description={t('charts.categoriesDescription', { total: money(expenseTotal) })}
                         className="relative h-[180px] w-[45%] shrink-0"
                     >
-                        <ResponsiveContainer width="100%" height="100%">
-                            <PieChart>
-                                <Pie
-                                    data={distribution}
-                                    dataKey="value"
-                                    nameKey="name"
-                                    innerRadius="66%"
-                                    outerRadius="100%"
-                                    paddingAngle={0}
-                                    stroke="none"
-                                    startAngle={90}
-                                    endAngle={-270}
-                                    isAnimationActive={false}
-                                >
-                                    {distribution.map((category) => (
-                                        <Cell key={category.id} fill={category.color} />
-                                    ))}
-                                </Pie>
-                                <Tooltip
-                                    formatter={(value: number) => money(value)}
-                                    contentStyle={{
-                                        background: 'var(--popover)',
-                                        borderColor: 'var(--border)',
-                                        borderRadius: 8,
-                                        color: 'var(--foreground)',
-                                    }}
-                                />
-                            </PieChart>
-                        </ResponsiveContainer>
+                        <TransactionCategoriesPie distribution={distribution} />
                         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1">
                             <strong className="text-base tabular-nums">{money(expenseTotal)}</strong>
                             <span className="text-xs text-muted-foreground">{t('filters.expense')}</span>

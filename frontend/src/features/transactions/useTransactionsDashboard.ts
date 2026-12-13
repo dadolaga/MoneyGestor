@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 
 import { ApiProblemError, apiClient } from '@/lib/api/client';
 import type { ApiTransaction, ApiTransactionType, ApiWallet, TransactionOverview, TransactionQuery } from '@/lib/api/client';
+import { failedFeatureState, featureData, type FeatureState } from '@/types/feature-state';
 
 export function useTransactionsDashboard() {
     const t = useTranslations('ApiFinance');
@@ -23,16 +24,15 @@ export function useTransactionsDashboard() {
     });
     const [rows, setRows] = useState<ApiTransaction[]>([]);
     const [overview, setOverview] = useState<TransactionOverview>();
-    const [wallets, setWallets] = useState<ApiWallet[]>([]);
-    const [types, setTypes] = useState<ApiTransactionType[]>([]);
+    const [wallets, setWallets] = useState<FeatureState<ApiWallet[]>>({ status: 'loading' });
+    const [types, setTypes] = useState<FeatureState<ApiTransactionType[]>>({ status: 'loading' });
     const [total, setTotal] = useState(0);
     const [loading, setLoading] = useState(true);
     const [summaryLoading, setSummaryLoading] = useState(true);
     const [error, setError] = useState('');
     const [summaryError, setSummaryError] = useState('');
-    const [metadataError, setMetadataError] = useState('');
-    const [metadataLoading, setMetadataLoading] = useState(true);
     const [revision, setRevision] = useState(0);
+    const [typesRevision, setTypesRevision] = useState(0);
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -48,30 +48,23 @@ export function useTransactionsDashboard() {
 
     useEffect(() => {
         const controller = new AbortController();
-        void (async () => {
-            setMetadataLoading(true);
-            try {
-                const [nextWallets, nextTypes] = await Promise.all([
-                    apiClient.wallets(controller.signal),
-                    apiClient.transactionTypes(controller.signal),
-                ]);
-                if (controller.signal.aborted) return;
-                setWallets(nextWallets);
-                setTypes(nextTypes);
-                setMetadataError('');
-            } catch (cause) {
-                if (!controller.signal.aborted)
-                    setMetadataError(
-                        cause instanceof ApiProblemError && cause.code === 'authentication_required'
-                            ? t('signInAgain')
-                            : t('requestFailed'),
-                    );
-            } finally {
-                if (!controller.signal.aborted) setMetadataLoading(false);
-            }
-        })();
+        void apiClient.wallets(controller.signal).then((data) => {
+            if (!controller.signal.aborted) setWallets({ status: 'ready', data });
+        }).catch((cause: unknown) => {
+            if (!controller.signal.aborted) setWallets((current) => failedFeatureState(cause, featureData(current)));
+        });
         return () => controller.abort();
-    }, [revision, t]);
+    }, [revision]);
+
+    useEffect(() => {
+        const controller = new AbortController();
+        void apiClient.transactionTypes(controller.signal).then((data) => {
+            if (!controller.signal.aborted) setTypes({ status: 'ready', data });
+        }).catch((cause: unknown) => {
+            if (!controller.signal.aborted) setTypes((current) => failedFeatureState(cause, featureData(current)));
+        });
+        return () => controller.abort();
+    }, [typesRevision]);
 
     useEffect(() => {
         const controller = new AbortController();
@@ -130,9 +123,21 @@ export function useTransactionsDashboard() {
         setPage(1);
     }
 
+    /** Reloads categories only: creating one does not change movements or balances. */
     function categoryCreatedHandler() {
-        setMetadataLoading(true);
+        setTypes((current) => ({ status: 'loading', data: featureData(current) }));
+        setTypesRevision((current) => current + 1);
+    }
+
+    /** Reloads movements and balances after a write; categories cannot have changed. */
+    function reloadHandler() {
+        setWallets((current) => ({ status: 'loading', data: featureData(current) }));
         setRevision((current) => current + 1);
+    }
+
+    function retryHandler() {
+        reloadHandler();
+        categoryCreatedHandler();
     }
 
     function resetHandler() {
@@ -144,6 +149,10 @@ export function useTransactionsDashboard() {
         setPage(1);
     }
 
+    const failedMetadata = [wallets, types].find((state) => state.status === 'error');
+    const metadataError = failedMetadata === undefined ? ''
+        : t(failedMetadata.authenticationRequired ? 'signInAgain' : 'requestFailed');
+
     return {
         filters,
         search,
@@ -152,8 +161,8 @@ export function useTransactionsDashboard() {
         resetHandler,
         rows,
         overview,
-        wallets,
-        types,
+        wallets: featureData(wallets) ?? [],
+        types: featureData(types) ?? [],
         categoryCreatedHandler,
         page,
         setPage,
@@ -167,7 +176,8 @@ export function useTransactionsDashboard() {
         error,
         summaryError,
         metadataError,
-        metadataLoading,
-        retryHandler: () => setRevision((current) => current + 1),
+        metadataLoading: wallets.status === 'loading' || types.status === 'loading',
+        reloadHandler,
+        retryHandler,
     };
 }

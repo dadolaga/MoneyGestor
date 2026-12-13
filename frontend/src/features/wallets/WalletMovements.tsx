@@ -5,15 +5,15 @@ import { useFormatter, useTranslations } from 'next-intl';
 
 import { Button } from '@/components/ui/button';
 import { ArrowDown, ArrowLeftRight, ArrowRight, ArrowUp } from '@/components/ui/icons';
+import { useMoneyFormatter } from '@/hooks/useMoneyFormatter';
 import type { ApiTransaction } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
-
-import type { LoadState } from './wallet-model';
+import type { FeatureState } from '@/types/feature-state';
 
 interface WalletMovementsProps {
     walletId?: number;
     isLinkedAccount: boolean;
-    state: LoadState<ApiTransaction[]>;
+    state: FeatureState<ApiTransaction[]>;
     onRetry: () => void;
     onViewAll: () => void;
 }
@@ -71,6 +71,7 @@ export function WalletMovements({ walletId, isLinkedAccount, state, onRetry, onV
 function WalletMovementRow({ movement, walletId }: { movement: ApiTransaction; walletId?: number }) {
     const t = useTranslations('WalletsDashboard');
     const format = useFormatter();
+    const money = useMoneyFormatter();
     const isTransfer = movement.destination !== null;
     const MovementIcon = isTransfer ? ArrowLeftRight : movement.value >= 0 ? ArrowUp : ArrowDown;
     const signedValue = isTransfer
@@ -95,11 +96,7 @@ function WalletMovementRow({ movement, walletId }: { movement: ApiTransaction; w
             </span>
             <span className="hidden truncate text-muted-foreground min-[1700px]:block">{movement.type.name}</span>
             <strong className={cn('text-right text-xs whitespace-nowrap tabular-nums max-[701px]:text-[11px]', tone)}>
-                {format.number(signedValue, {
-                    style: 'currency',
-                    currency: 'EUR',
-                    signDisplay: 'always',
-                })}
+                {money(signedValue, { signDisplay: 'always' })}
             </strong>
         </div>
     );

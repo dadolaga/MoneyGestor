@@ -22,8 +22,10 @@ import {
     Wallet,
 } from '@/components/ui/icons';
 import type { IconComponent } from '@/components/ui/icons';
+import { useMoneyFormatter } from '@/hooks/useMoneyFormatter';
 import { Link, useRouter } from '@/i18n/navigation';
 import { ApiProblemError, apiClient } from '@/lib/api/client';
+import '@/styles/marketing.css';
 
 type Feature = 'movements' | 'budgets' | 'reports' | 'wallets';
 const featureIcons: Record<Feature, IconComponent> = {
@@ -59,7 +61,7 @@ function RegisterLink({ children, light = false }: { children: ReactNode; light?
 function FeatureExample({ feature }: { feature: Feature }) {
     const t = useTranslations('Home.examples');
     const format = useFormatter();
-    const money = (amount: number) => format.number(amount, { style: 'currency', currency: 'EUR' });
+    const money = useMoneyFormatter();
 
     if (feature === 'budgets') {
         return (

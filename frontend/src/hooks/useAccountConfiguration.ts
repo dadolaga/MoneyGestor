@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { apiClient, type AccountConfiguration } from '@/lib/api/client';
-import type { FeatureState } from '@/types/feature-state';
+import { failedFeatureState, type FeatureState } from '@/types/feature-state';
 
 export function useAccountConfiguration() {
     const [configuration, setConfiguration] = useState<FeatureState<AccountConfiguration>>({ status: 'loading' });
@@ -15,8 +15,8 @@ export function useAccountConfiguration() {
             .then((data) => {
                 if (!controller.signal.aborted) setConfiguration({ status: 'ready', data });
             })
-            .catch(() => {
-                if (!controller.signal.aborted) setConfiguration({ status: 'error', error: {} });
+            .catch((error: unknown) => {
+                if (!controller.signal.aborted) setConfiguration(failedFeatureState(error));
             });
         return () => controller.abort();
     }, [requestVersion]);

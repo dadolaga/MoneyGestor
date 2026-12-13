@@ -14,11 +14,12 @@ import { apiClient, ApiProblemError } from '@/lib/api/client';
 import type { ApiDashboard, ApiTransaction, ApiWallet } from '@/lib/api/client';
 import { notify } from '@/lib/notifications';
 import { cn } from '@/lib/utils';
+import { failedFeatureState, type FeatureState } from '@/types/feature-state';
 import '@/styles/wallets.css';
 
 import { walletDraftFromApi, walletRequestFromDraft } from './wallet-adapter';
 import { walletColor } from './wallet-model';
-import type { DashboardWallet, LoadState, WalletDetailAction, WalletDraft } from './wallet-model';
+import type { DashboardWallet, WalletDetailAction, WalletDraft } from './wallet-model';
 import { WalletCardsList } from './WalletCardsList';
 import { WalletDetails } from './WalletDetails';
 import { WalletDistributions } from './WalletDistributions';
@@ -31,9 +32,9 @@ type DialogAction = 'create' | 'connect' | WalletDetailAction;
 export function WalletsDashboard() {
     const t = useTranslations('WalletsDashboard');
     const tCreate = useTranslations('CreateWallet');
-    const [walletState, setWalletState] = useState<LoadState<ApiWallet[]>>({ status: 'loading' });
-    const [summaryState, setSummaryState] = useState<LoadState<ApiDashboard>>({ status: 'loading' });
-    const [movementState, setMovementState] = useState<LoadState<ApiTransaction[]>>({ status: 'loading' });
+    const [walletState, setWalletState] = useState<FeatureState<ApiWallet[]>>({ status: 'loading' });
+    const [summaryState, setSummaryState] = useState<FeatureState<ApiDashboard>>({ status: 'loading' });
+    const [movementState, setMovementState] = useState<FeatureState<ApiTransaction[]>>({ status: 'loading' });
     const [selectedId, setSelectedId] = useState<number>();
     const [dialog, setDialog] = useState<{ action: DialogAction; wallet?: DashboardWallet }>();
     const [reloadKey, setReloadKey] = useState(0);
@@ -58,11 +59,7 @@ export function WalletsDashboard() {
                 if (!controller.signal.aborted) setWalletState({ status: 'ready', data });
             })
             .catch((error: unknown) => {
-                if (!controller.signal.aborted)
-                    setWalletState({
-                        status: 'error',
-                        authenticationRequired: error instanceof ApiProblemError && error.status === 401,
-                    });
+                if (!controller.signal.aborted) setWalletState(failedFeatureState(error));
             });
         void apiClient
             .dashboard(
@@ -74,11 +71,7 @@ export function WalletsDashboard() {
                 if (!controller.signal.aborted) setSummaryState({ status: 'ready', data });
             })
             .catch((error: unknown) => {
-                if (!controller.signal.aborted)
-                    setSummaryState({
-                        status: 'error',
-                        authenticationRequired: error instanceof ApiProblemError && error.status === 401,
-                    });
+                if (!controller.signal.aborted) setSummaryState(failedFeatureState(error));
             });
         return () => controller.abort();
     }, [reloadKey]);
@@ -95,11 +88,7 @@ export function WalletsDashboard() {
                 if (!controller.signal.aborted) setMovementState({ status: 'ready', data: result.items });
             })
             .catch((error: unknown) => {
-                if (!controller.signal.aborted)
-                    setMovementState({
-                        status: 'error',
-                        authenticationRequired: error instanceof ApiProblemError && error.status === 401,
-                    });
+                if (!controller.signal.aborted) setMovementState(failedFeatureState(error));
             });
         return () => controller.abort();
     }, [movementWalletId, selectedWalletId, reloadKey]);
@@ -138,10 +127,7 @@ export function WalletsDashboard() {
             setWalletState({ status: 'ready', data });
         } catch (error: unknown) {
             notify.error(t('states.refreshError'));
-            setWalletState({
-                status: 'error',
-                authenticationRequired: error instanceof ApiProblemError && error.status === 401,
-            });
+            setWalletState(failedFeatureState(error));
         }
     }
 

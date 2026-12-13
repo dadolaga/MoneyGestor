@@ -9,7 +9,8 @@ Read it before editing files and also apply the AGENTS.md in the relevant direct
 - [Frontend](frontend/AGENTS.md): Next.js, React, UI, translations and build-only verification.
 - [AI workflow and Codex usage](docs/AI_WORKFLOW.md): instruction loading, example requests and handoff.
 - [Graphify tooling](tools/graphify/README.md): local code graphs, HTTP bridges and regeneration.
-- [Application documentation](backend/docs/README.md): current architecture, configuration and contracts.
+- [Project overview](README.md) and [development guide](docs/development/README.md): features, configuration and local setup.
+- [API contract](docs/openapi/v1.json): current `/api/v1` endpoints and schemas.
 
 Codex uses AGENTS.md files along the path from the project root to the working directory; local
 instructions specialize the shared rules. When a task involves both backend and frontend, read both

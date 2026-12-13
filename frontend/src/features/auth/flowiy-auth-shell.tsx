@@ -10,6 +10,8 @@ import { AppHeader } from '@/components/app/app-header';
 import { MarketingBrand } from '@/components/shared/marketing-brand';
 import { ArrowLeft, BarChart3, ShieldCheck, Users } from '@/components/ui/icons';
 import { Link } from '@/i18n/navigation';
+import '@/styles/marketing.css';
+import '@/styles/marketing-auth.css';
 
 export function FlowiyAuthShell({ mode, isDirty, children }: { mode: 'login' | 'register'; isDirty: boolean; children: ReactNode }) {
     const t = useTranslations('FlowiyAuth');

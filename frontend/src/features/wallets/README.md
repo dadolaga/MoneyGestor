@@ -15,6 +15,15 @@ Tailwind and existing semantic tokens. Header and sidebar are unchanged.
 - [WalletMovements.tsx](WalletMovements.tsx): recent movements and their loading/error/empty states.
 - [WalletDistributions.tsx](WalletDistributions.tsx): wealth chart and breakdown by type.
 
+The editor is split by responsibility:
+
+- [WalletEditorDialog.tsx](WalletEditorDialog.tsx): dialog, submission and server errors.
+- [WalletKindField.tsx](WalletKindField.tsx) and [WalletDetailsFields.tsx](WalletDetailsFields.tsx): type choice and
+  the fields that depend on it.
+- [useWalletFieldRules.ts](useWalletFieldRules.ts): localized validation of text, amounts and days.
+- [wallet-form.ts](wallet-form.ts): form defaults and conversion of the form into a `WalletDraft`, without UI.
+
+The wealth chart drawing is in [WealthPie.tsx](WealthPie.tsx), loaded separately from the page.
 Small section-specific components stay in their section's file. Shared wallet marks/status live in
 [WalletDisplay.tsx](WalletDisplay.tsx), localized amounts and type labels in
 [useWalletFormatting.ts](useWalletFormatting.ts), and wallet, editor and preview models in
@@ -23,15 +32,14 @@ fetch data or duplicate the page's state.
 
 Component files use PascalCase, hooks use the `use` prefix, and supporting modules use `wallet-*.ts`.
 The editor uses the same `WalletDraft`, wallet kinds and icons for creation and editing.
-`wallet-adapter.ts` contains API/form conversions and the separate DTO conversion for preview fixtures.
+`wallet-adapter.ts` converts between API wallets, `WalletDraft` and the preview model.
 
 ## Design-system preview
 
 [WalletsPreview.tsx](WalletsPreview.tsx) is used by `/design-system` to display fixture data and feature states
 without API calls. Its `WalletPreviewModel` contains only the fields displayed by that preview. The obsolete
 standalone page, local-only dialog and their chart have been removed; the live route has one shared editor.
-The existing DTO adapter test remains in [wallet-adapter.test.ts](wallet-adapter.test.ts); tests for the removed
-page and dialog have been removed with those components.
+[wallet-adapter.test.ts](wallet-adapter.test.ts) and [wallet-form.test.ts](wallet-form.test.ts) cover the conversions.
 
 ## Persistent API integration
 
@@ -105,7 +113,7 @@ the linked account, not to an independent card ledger.
 The editor sends RGB colourValue; the backend reuses an available colour or creates a private colour inside the wallet
 transaction. Existing colourId clients remain supported, without adding a colour API. Existing balance containers
 migrate to type bank / EUR and retain their names, amounts and colours. See
-[the API contract](../../../../backend/docs/07-api-reference.md).
+[the API contract](../../../../docs/openapi/v1.json).
 
 Deletion is persistent and requires no movements and no linked cards. Foreign resources remain 404. The backend checks
 these rules under wallet locks; the UI does not hide failures or remove rows optimistically.
@@ -113,7 +121,7 @@ these rules under wallet locks; the UI does not hide failures or remove rows opt
 ## Deployment prerequisite
 
 Prepare a database with the schema version required by the API through the
-[manual initialization/export/import workflow](../../../../backend/docs/database-migration-redesign.md).
+[manual initialization/export/import workflow](../../../../backend/ExportImportApplication/README.md).
 Startup validates the database in read-only mode and refuses missing or incompatible versions.
 
 ## Still deferred

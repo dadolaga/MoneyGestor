@@ -140,6 +140,7 @@
             "sourceWallet": "Portafoglio di partenza",
             "destinationWallet": "Portafoglio destinazione",
             "required": "Questo campo è obbligatorio.",
+            "cancel": "Annulla",
             "invalidAmount": "Inserisci un importo maggiore di zero.",
             "differentWallet": "Scegli un portafoglio di destinazione diverso.",
             "deleteTitle": "Eliminare il movimento?",

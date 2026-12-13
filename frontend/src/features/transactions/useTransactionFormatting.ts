@@ -1,14 +1,13 @@
 'use client';
 
 import dayjs from 'dayjs';
-import { useFormatter } from 'next-intl';
 
 import { useCalendarDateFormatting } from '@/hooks/useCalendarDateFormatting';
+import { useMoneyFormatter } from '@/hooks/useMoneyFormatter';
 
 export function useTransactionFormatting() {
-    const format = useFormatter();
+    const money = useMoneyFormatter();
     const { formatDate, formatShortDate } = useCalendarDateFormatting();
-    const money = (value: number) => format.number(value, { style: 'currency', currency: 'EUR' });
     const date = (value: string) => formatDate(dayjs(value).toDate());
     const shortDate = (value: string) => formatShortDate(dayjs(value).toDate());
 
