@@ -34,7 +34,7 @@ Creating these guides does not open a new backend implementation phase.
 
 1. Run `git status --short` and identify existing changes.
 2. Read local instructions and relevant documentation, then inspect the code actually involved.
-3. Use `rg` to find reusable components, services and helpers before introducing new ones.
+3. Use Graphify, then `rg`, to find reusable components, services and helpers before introducing new ones.
 4. Define the requested behavior and make a complete, focused change.
 5. Do not read, print or copy `settings.json`, including files in subdirectories; use
    [settings.example.json](settings.example.json) for the schema and synthetic values in examples.
@@ -92,16 +92,34 @@ Fix errors introduced by the change and rebuild only when necessary. If compilat
 a pre-existing or environmental problem, report it without claiming success or replacing the check
 with an application launch. Do not automatically expand the task to resolve that problem.
 
-## Code navigation with Graphify
+## Code navigation with Graphify (mandatory)
 
-When `.graphify/output/graph.json` exists, use `./graphify.ps1 Query "symbol"` or
-`./graphify.ps1 Explain "symbol"` to orient cross-file work, then inspect the actual sources
-with `rg` and file reads. Use `./graphify.ps1 Status` to check freshness. Graph data is a navigation
-aid, not an authority for contracts, ownership, financial rules or verification requirements.
-If it is absent, stale or does not cover a construct, continue with source inspection.
-Rebuild only when requested or needed for the graph task, not as an extra application check.
-`./graphify.ps1` updates Graphify and rebuilds; `-Offline` rebuilds using the installed version.
-Keep `.graphify/` generated artifacts out of Git and preserve the exclusions in `.graphifyignore`.
+**Every AI assistant working in this repository must use Graphify to save tokens.** This applies to
+Claude, Codex, Copilot, Cursor, Gemini and any other tool, including subagents. Query the graph
+before searching or reading source files to locate code, follow relationships or assess impact.
+
+| Need | Command, from the repository root in PowerShell |
+| --- | --- |
+| Find the code for a topic (use symbol names) | `./graphify.ps1 Query "Wallet Transaction" --budget 1000` |
+| One symbol and its neighbours | `./graphify.ps1 Explain "TransactionsController"` |
+| What a change affects | `./graphify.ps1 Affected "apiClient.createTransaction"` |
+| How two symbols connect | `./graphify.ps1 Path "A" "B" --undirected` |
+
+- Start from the graph, then read only the files and line ranges it points to. Do not scan
+  directories or read whole areas to get oriented.
+- Do not load `graph.json`, `GRAPH_REPORT.md`, `API_MAP.md` or the HTML pages in full.
+- Query commands refresh a stale graph automatically; do not rebuild manually beforehand.
+  If they warn that the graph is stale, verify the answer against the sources.
+- For an ambiguous name (exit code 3), retry with `path::symbol`. For no match (exit code 4),
+  try another symbol name, then use `rg`.
+- Use `rg` and file reads directly only for what the graph does not cover (text, configuration,
+  styles, translations, documentation), for a file whose path is already known, or when Graphify
+  cannot run. In the last case say so in the handoff.
+- If Graphify is not installed, run `./graphify.ps1` once (it needs a network connection).
+
+The graph is a navigation aid, not an authority for contracts, ownership, financial rules or
+verification requirements: confirm in the sources before editing. Keep `.graphify/` out of Git and
+preserve the exclusions in `.graphifyignore`. See [Graphify tooling](tools/graphify/README.md).
 
 ## Handoff
 
