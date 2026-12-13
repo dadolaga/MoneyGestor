@@ -1,13 +1,10 @@
 {
     "Navigation": {
-        "designSystem": "Design system",
-        "brandTagline": "Your finances, simplified",
         "dashboard": "Dashboard",
         "home": "Home",
         "more": "More",
         "wallets": "Wallets",
         "transactions": "Transactions",
-        "reports": "Reports",
         "primaryNavigation": "Primary navigation",
         "navigationDescription": "Choose an area of Money Gestor.",
         "openNavigation": "Open navigation",
@@ -33,7 +30,6 @@
         "logout": "Log out",
         "loggingOut": "Logging out…",
         "logoutFailed": "Unable to log out. Please try again.",
-        "logoutSuccess": "You have been logged out.",
-        "sessionExpired": "Your session has expired. Please log in again."
+        "logoutSuccess": "You have been logged out."
     }
 }

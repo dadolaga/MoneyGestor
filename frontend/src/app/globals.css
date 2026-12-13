@@ -1,4 +1,4 @@
-/* Preflight is deliberately omitted while MUI legacy routes coexist. */
+/* Preflight is deliberately omitted: the existing styles rely on browser defaults. */
 @import 'tailwindcss/theme' layer(theme);
 @import 'tailwindcss/utilities' layer(utilities);
 @import 'tw-animate-css';
@@ -82,14 +82,10 @@
     --expense: oklch(0.58 0.23 28);
     --transfer: oklch(0.56 0.16 245);
     --warning: oklch(0.76 0.16 78);
-    --chart-1: oklch(0.57 0.22 22);
-    --chart-2: oklch(0.6 0.17 145);
-    --chart-3: oklch(0.56 0.16 245);
     --chart-4: oklch(0.76 0.16 78);
     --chart-5: oklch(0.66 0.16 320);
     --chart-6: oklch(0.67 0.13 190);
     --radius: 0.75rem;
-    --text-color: #f0efeb;
     --header-height: 65px;
     --app-header-brand: oklch(0.63 0.25 17);
     --navigation-width: 14rem;
@@ -134,10 +130,9 @@ body {
     overflow-x: hidden;
 }
 
-/* Keep locked controls consistent, including fieldsets, composite fields and legacy MUI inputs. */
+/* Keep locked controls consistent, including fieldsets and composite fields. */
 :root :is(button, input, select, textarea, option, optgroup, a, [role]):is(:disabled, [aria-disabled='true'], [data-disabled]:not([data-disabled='false'])),
 :root :is(input, textarea)[readonly],
-:root .MuiInputBase-root:is(.Mui-disabled, .Mui-readOnly),
 :root [data-slot='select']:has(:disabled),
 :root [data-slot='field-control']:is([data-disabled='true'], :has(:is(button, input, select, textarea):disabled), :has([readonly])),
 :root label:has(> input.sr-only:disabled) > span {

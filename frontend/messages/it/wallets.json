@@ -114,7 +114,6 @@
             "deleteFor": "Elimina {name}",
             "delete": "Elimina",
             "cancel": "Annulla",
-            "clearSelection": "Deseleziona",
             "close": "Chiudi",
             "retry": "Riprova"
         },
@@ -126,8 +125,7 @@
             "income": "Entrate questo mese",
             "expense": "Uscite questo mese",
             "currentMonth": "Totale del mese in corso",
-            "comparisonUnavailable": "Confronto mensile non disponibile",
-            "typesUnavailable": "Tipologie non disponibili"
+            "comparisonUnavailable": "Confronto mensile non disponibile"
         },
         "list": { "title": "I tuoi portafogli" },
         "delete": {
@@ -164,10 +162,8 @@
             "byType": "Distribuzione per tipologia",
             "accounts": "Conti correnti",
             "cards": "Carte",
-            "investments": "Investimenti",
             "cash": "Contanti",
             "prepaid": "Carte prepagate",
-            "excludedCards": "Debito e credito non hanno saldo proprio e sono esclusi dal patrimonio.",
             "unavailable": "Distribuzione non disponibile con saldo totale nullo o saldi negativi."
         },
         "table": {

@@ -114,7 +114,6 @@
             "deleteFor": "Delete {name}",
             "delete": "Delete",
             "cancel": "Cancel",
-            "clearSelection": "Clear selection",
             "close": "Close",
             "retry": "Retry"
         },
@@ -126,8 +125,7 @@
             "income": "Income this month",
             "expense": "Expenses this month",
             "currentMonth": "Current month total",
-            "comparisonUnavailable": "Monthly comparison unavailable",
-            "typesUnavailable": "Wallet types unavailable"
+            "comparisonUnavailable": "Monthly comparison unavailable"
         },
         "list": { "title": "Your wallets" },
         "delete": {
@@ -164,10 +162,8 @@
             "byType": "Distribution by type",
             "accounts": "Current accounts",
             "cards": "Cards",
-            "investments": "Investments",
             "cash": "Cash",
             "prepaid": "Prepaid cards",
-            "excludedCards": "Debit and credit cards have no independent balance and are excluded from wealth.",
             "unavailable": "Distribution is unavailable with a zero total or negative balances."
         },
         "table": {

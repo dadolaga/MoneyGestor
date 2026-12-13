@@ -48,7 +48,6 @@ Read the [README](README.md), [conventions](README_DEV.md) and
 - `src/lib/api/client.ts`: shared Promise-based client for all `/api/v1` account and resource calls.
 - `src/i18n` and `messages/en`, `messages/it`: navigation and local dictionaries.
 - `src/components/ui/icons.tsx` and `icon-data.ts`: local icon catalog; icons are never downloaded at runtime.
-- `src/app/[locale]/(legacy)`: the only remaining MUI pages.
 
 Follow the actual route imports: a fixture preview does not prove that the live page uses that
 component. Change the real flow involved in the request.
@@ -56,14 +55,14 @@ component. Change the real flow involved in the request.
 ## Implementing UI and state
 
 The current stack is Next.js 15, React 19, TypeScript, Tailwind v4, local React/HTML UI primitives and next-intl.
-MUI remains temporarily in the `(legacy)` pages. Do not add it to migrated slices or introduce TanStack.
+MUI and Emotion have been removed: do not reintroduce them or add TanStack.
 Routing remains the responsibility of Next.js App Router; use the locale-aware navigation wrapper
 in multilingual features.
 
 Reuse semantic tokens in `src/app/globals.css`, primitives and shared variants. Preserve light/dark
 themes and configurable brand red; do not create a separate palette or visual language per page.
 For the homepage, also use `src/styles/marketing.css` and homepage specifications when available.
-Tailwind Preflight stays disabled while MUI coexists.
+Tailwind Preflight stays disabled: existing styles rely on browser defaults.
 
 Migrate complete vertical slices. Desktop and mobile share logic, fields and state; adapt the layout
 without duplicating the feature. Login and registration stay outside the dashboard shell.

@@ -270,7 +270,6 @@ export const apiClient = {
     resendConfirmation: (email: string, signal?: AbortSignal) => send<void>({ method: 'POST', url: '/api/v1/auth/resend-confirmation', data: { email }, signal }, true),
     resetPassword: (email: string, token: string, password: string, signal?: AbortSignal) => send<void>({ method: 'POST', url: '/api/v1/auth/reset-password', data: { email, token, password }, signal }, true),
     confirmEmail: (userId: string, token: string, signal?: AbortSignal) => send<void>({ method: 'POST', url: '/api/v1/auth/confirm-email', data: { userId, token }, signal }, true),
-    colors: (signal?: AbortSignal) => send<ApiColor[]>({ method: 'GET', url: '/api/v1/colors', signal }),
     wallets: (signal?: AbortSignal) => send<ApiWallet[]>({ method: 'GET', url: '/api/v1/wallets', signal }),
     createWallet: (body: WalletCreate, signal?: AbortSignal) => send<{ id: number }>({ method: 'POST', url: '/api/v1/wallets', data: body, signal }, true),
     updateWallet: (id: number, body: WalletUpdate, signal?: AbortSignal) => send<void>({ method: 'PUT', url: `/api/v1/wallets/${id}`, data: body, signal }, true),
