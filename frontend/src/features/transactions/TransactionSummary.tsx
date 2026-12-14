@@ -1,8 +1,8 @@
 'use client';
 
 import dayjs from 'dayjs';
+import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Area, AreaChart, Bar, BarChart, ResponsiveContainer } from 'recharts';
 
 import { Card } from '@/components/ui/card';
 import { ArrowDown, ArrowLeftRight, ArrowUp, List, TrendingDown, TrendingUp } from '@/components/ui/icons';
@@ -11,6 +11,8 @@ import type { IconComponent } from '@/components/ui/icons';
 import { emptyTransactionTotals } from './transaction-analytics';
 import type { TransactionAnalyticsProps } from './transaction-analytics';
 import { useTransactionFormatting } from './useTransactionFormatting';
+
+const Sparkline = dynamic(() => import('@/components/shared/sparkline').then((module) => module.Sparkline), { ssr: false });
 
 export function TransactionSummary({ overview, from, to, loading, failed }: TransactionAnalyticsProps) {
     const t = useTranslations('Movements');
@@ -111,30 +113,8 @@ export function TransactionSummary({ overview, from, to, loading, failed }: Tran
                             </div>
                             <div className="hidden h-12 w-[25%] shrink-0 min-[1450px]:block" aria-hidden="true">
                                 {!loading && !failed && (
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        {key === 'income' || key === 'expense' ? (
-                                            <AreaChart data={buckets}>
-                                                <Area
-                                                    type="monotone"
-                                                    dataKey={key}
-                                                    stroke={color}
-                                                    fill={color}
-                                                    fillOpacity={0.12}
-                                                    strokeWidth={1.8}
-                                                    isAnimationActive={false}
-                                                />
-                                            </AreaChart>
-                                        ) : (
-                                            <BarChart data={buckets}>
-                                                <Bar
-                                                    dataKey={key}
-                                                    fill={color}
-                                                    radius={[1, 1, 0, 0]}
-                                                    isAnimationActive={false}
-                                                />
-                                            </BarChart>
-                                        )}
-                                    </ResponsiveContainer>
+                                    <Sparkline data={buckets} dataKey={key} color={color} strokeWidth={1.8}
+                                        kind={key === 'income' || key === 'expense' ? 'area' : 'bar'} />
                                 )}
                             </div>
                         </div>

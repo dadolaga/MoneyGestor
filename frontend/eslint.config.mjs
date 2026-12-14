@@ -11,6 +11,18 @@ const compat = new FlatCompat({
     recommendedConfig: js.configs.recommended,
 });
 
+const restrictedPaths = [
+    { name: 'lucide-react', message: 'Use the local Iconify catalog from @/components/ui/icons.' },
+    { name: 'date-fns', message: 'Use Day.js as the project date library.' },
+    { name: 'react-router-dom', message: 'Use the Next.js App Router and the locale-aware navigation wrapper.' },
+];
+
+const restrictedPatterns = [
+    { group: ['radix-ui', 'radix-ui/*', '@radix-ui/*', '@mui/*', '@emotion/*'], message: 'Use the local React/HTML UI primitives.' },
+    { group: ['date-fns/*'], message: 'Use Day.js as the project date library.' },
+    { group: ['@fortawesome/*'], message: 'Use the local Iconify catalog from @/components/ui/icons.' },
+];
+
 export default tseslint.config(
     {
         // Global ignores
@@ -45,14 +57,13 @@ export default tseslint.config(
             'react/jsx-no-leaked-render': ['error', { validStrategies: ['coerce'] }], // Prevent 0 or NaN rendering in JSX
             'react/self-closing-comp': 'error', // Prevents extra closing tags for empty components
 
-            // 3. MUI & Organization
+            // 3. Organization
             'import/order': [
                 'error',
                 {
                     groups: ['builtin', 'external', 'internal', ['parent', 'sibling']],
                     pathGroups: [
                         { pattern: 'react', group: 'external', position: 'before' },
-                        { pattern: '@mui/**', group: 'external', position: 'after' },
                     ],
                     pathGroupsExcludedImportTypes: ['react'],
                     'newlines-between': 'always',
@@ -60,47 +71,7 @@ export default tseslint.config(
                 },
             ], // Organizes imports alphabetically and by group
 
-            'no-restricted-imports': [
-                'error',
-                {
-                    paths: [
-                        {
-                            name: '@mui/icons-material',
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
-                        {
-                            name: 'lucide-react',
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
-                        {
-                            name: 'date-fns',
-                            message: 'Use Day.js as the project date library.',
-                        },
-                        {
-                            name: 'react-router-dom',
-                            message: 'Use the Next.js App Router and the locale-aware navigation wrapper.',
-                        },
-                    ],
-                    patterns: [
-                        {
-                            group: ['radix-ui', 'radix-ui/*', '@radix-ui/*'],
-                            message: 'Use the local React/HTML UI primitives.',
-                        },
-                        {
-                            group: ['date-fns/*'],
-                            message: 'Use Day.js as the project date library.',
-                        },
-                        {
-                            group: ['@fortawesome/*'],
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
-                        {
-                            group: ['@mui/icons-material/*'],
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
-                    ],
-                },
-            ],
+            'no-restricted-imports': ['error', { paths: restrictedPaths, patterns: restrictedPatterns }],
         },
     },
     ...compat.config({
@@ -109,18 +80,12 @@ export default tseslint.config(
     {
         files: ['src/features/**/*.{ts,tsx}'],
         rules: {
+            // Flat config replaces rule options, so the shared restrictions are repeated here.
             'no-restricted-imports': [
                 'error',
                 {
                     paths: [
-                        {
-                            name: '@mui/icons-material',
-                            message: 'Migrated slices must not import MUI.',
-                        },
-                        {
-                            name: 'lucide-react',
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
+                        ...restrictedPaths,
                         {
                             name: 'next/link',
                             message: 'Use the locale-aware navigation wrapper from @/i18n/navigation.',
@@ -130,20 +95,7 @@ export default tseslint.config(
                             message: 'Use the locale-aware navigation wrapper from @/i18n/navigation.',
                         },
                     ],
-                    patterns: [
-                        {
-                            group: ['radix-ui', 'radix-ui/*', '@radix-ui/*'],
-                            message: 'Use the local React/HTML UI primitives.',
-                        },
-                        {
-                            group: ['@mui/*'],
-                            message: 'Migrated slices must not import MUI.',
-                        },
-                        {
-                            group: ['@fortawesome/*'],
-                            message: 'Use the local Iconify catalog from @/components/ui/icons.',
-                        },
-                    ],
+                    patterns: restrictedPatterns,
                 },
             ],
         },

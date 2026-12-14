@@ -16,6 +16,7 @@ import { WalletEditorDialog } from '@/features/wallets/WalletEditorDialog';
 import { useCalendarDateFormatting } from '@/hooks/useCalendarDateFormatting';
 import { apiClient } from '@/lib/api/client';
 import { notify } from '@/lib/notifications';
+import { featureData } from '@/types/feature-state';
 
 import { DashboardMonthlyChart } from './DashboardMonthlyChart';
 import { DashboardQuickActions } from './DashboardQuickActions';
@@ -29,26 +30,31 @@ export function Dashboard() {
     const movements = useTranslations('Movements.editor');
     const createWallet = useTranslations('CreateWallet');
     const dashboard = useDashboard();
-    const { period, metadata } = dashboard;
+    const { metadataError } = dashboard;
+    const period = featureData(dashboard.period);
+    const periodLoading = dashboard.period.status === 'loading';
+    const walletsLoading = dashboard.wallets.status === 'loading';
+    const metadataLoading = walletsLoading || dashboard.types.status === 'loading';
+    const walletsReady = dashboard.wallets.status === 'ready';
     const [movement, setMovement] = useState<{ kind: MovementKind; typeId?: number }>();
     const [walletEditorOpen, setWalletEditorOpen] = useState(false);
     const [walletPending, setWalletPending] = useState(false);
-    const wallets = metadata.data?.wallets ?? [];
-    const types = metadata.data?.types ?? [];
+    const wallets = featureData(dashboard.wallets) ?? [];
+    const types = featureData(dashboard.types) ?? [];
     const distribution = wallets.filter((wallet) => wallet.hasOwnBalance !== false && wallet.includedInTotal !== false);
-    const total = metadata.data ? distribution.reduce((sum, wallet) => sum + wallet.currentValue, 0) : undefined;
+    const total = walletsReady ? distribution.reduce((sum, wallet) => sum + wallet.currentValue, 0) : undefined;
     const canShowDistribution = (total ?? 0) > 0 && distribution.every((wallet) => wallet.currentValue >= 0);
     const accounts = wallets.flatMap((wallet) => wallet.details?.kind === 'bank' ? [{
         id: wallet.id, name: wallet.name, currency: wallet.details.currency, shareable: wallet.details.shareable,
     }] : []);
-    const error = metadata.error || period.error;
+    const error = metadataError || dashboard.periodError;
 
     async function saveWalletHandler(draft: WalletDraft) {
         setWalletPending(true);
         try {
             await apiClient.createWallet(walletRequestFromDraft(draft));
             notify.success(createWallet('created'));
-            dashboard.retryHandler();
+            dashboard.reloadHandler();
         } finally {
             setWalletPending(false);
         }
@@ -70,7 +76,7 @@ export function Dashboard() {
                         <Plus aria-hidden="true" className="size-5" />{t('newMovement')}
                     </Button>
                     <Button type="button" variant="outline" className="h-11 rounded-lg border border-solid border-input px-4"
-                        disabled={metadata.loading || !!metadata.error} onClick={() => setWalletEditorOpen(true)}>
+                        disabled={metadataLoading || !!metadataError} onClick={() => setWalletEditorOpen(true)}>
                         <Wallet aria-hidden="true" className="size-5" />{t('addWallet')}
                     </Button>
                 </div>
@@ -87,27 +93,27 @@ export function Dashboard() {
                 <p className="m-0 mb-2 text-xs text-muted-foreground sm:hidden">
                     {t('selectedMonth', { month: formatMonth(dayjs(`${dashboard.month}-01`).toDate()) })}
                 </p>
-                <DashboardSummary overview={period.data?.overview} total={total} periodLoading={period.loading} walletsLoading={metadata.loading} />
+                <DashboardSummary overview={period?.overview} total={total} periodLoading={periodLoading} walletsLoading={walletsLoading} />
             </div>
 
             <div className="grid shrink-0 min-w-0 gap-3.5 sm:order-2 xl:grid-cols-[minmax(0,1fr)_290px]">
-                <DashboardQuickActions types={types} metadataLoading={metadata.loading} metadataError={metadata.error}
+                <DashboardQuickActions types={types} metadataLoading={metadataLoading} metadataError={metadataError}
                     onOpenMovement={openMovementHandler} onAddWallet={() => setWalletEditorOpen(true)} />
-                <DashboardRecent rows={period.data?.rows ?? []} loading={period.loading} failed={!!period.error} />
+                <DashboardRecent rows={period?.rows ?? []} loading={periodLoading} failed={!!dashboard.periodError} />
             </div>
 
             <div className="grid min-w-0 gap-3.5 sm:order-1 min-[1380px]:flex-1 min-[1380px]:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
                 <DashboardMonthlyChart month={dashboard.month} onMonthChange={dashboard.monthChangeHandler}
-                    overview={period.data?.overview} loading={period.loading} failed={!!period.error} />
+                    overview={period?.overview} loading={periodLoading} failed={!!dashboard.periodError} />
                 <WealthDistribution distribution={distribution} total={total ?? 0} canShowDistribution={canShowDistribution}
-                    isLoading={metadata.loading} isReady={!!metadata.data} className="rounded-lg p-4" />
+                    isLoading={walletsLoading} isReady={walletsReady} className="rounded-lg p-4" />
             </div>
 
             {movement !== undefined && (
                 <TransactionEditorDialog wallets={wallets} types={types} initialKind={movement.kind} typeId={movement.typeId}
-                    metadataLoading={metadata.loading} metadataError={metadata.error} onRetry={dashboard.retryHandler}
+                    metadataLoading={metadataLoading} metadataError={metadataError} onRetry={dashboard.retryHandler}
                     onClose={() => setMovement(undefined)} onCategoryCreated={dashboard.categoryCreatedHandler}
-                    onSaved={() => { notify.success(movements('created')); dashboard.retryHandler(); }} />
+                    onSaved={() => { notify.success(movements('created')); dashboard.reloadHandler(); }} />
             )}
             {!!walletEditorOpen && <WalletEditorDialog accounts={accounts} pending={walletPending}
                 onClose={() => setWalletEditorOpen(false)} onSave={saveWalletHandler} />}

@@ -1,5 +1,4 @@
 import type { ApiWallet } from '@/lib/api/client';
-import type { Wallet } from '@/models/backend';
 
 import { walletColor } from './wallet-model';
 import type { WalletDraft, WalletPreviewModel } from './wallet-model';
@@ -33,23 +32,12 @@ export function walletRequestFromDraft(draft: WalletDraft) {
     return { name, colorValue: Number.parseInt(color.slice(1), 16), initialValue: initialBalance ?? 0, details };
 }
 
-function toCssColor(value: number | undefined): string | undefined {
-    if (value === undefined || !Number.isInteger(value) || value < 0 || value > 0xffffff) return undefined;
-    return `#${value.toString(16).padStart(6, '0')}`;
-}
-
-export function toWalletPreviewModels(dtos: Wallet[]): WalletPreviewModel[] {
-    return dtos.flatMap((wallet) =>
-        wallet.id === undefined || wallet.name === undefined || wallet.currentValue === undefined
-            ? []
-            : [
-                  {
-                      id: wallet.id,
-                      name: wallet.name,
-                      currentValue: wallet.currentValue,
-                      isFavorite: wallet.favorite ?? false,
-                      color: toCssColor(wallet.color?.value),
-                  },
-              ],
-    );
+export function toWalletPreviewModels(wallets: ApiWallet[]): WalletPreviewModel[] {
+    return wallets.map((wallet) => ({
+        id: wallet.id,
+        name: wallet.name,
+        currentValue: wallet.currentValue,
+        isFavorite: wallet.favorite,
+        color: walletColor(wallet),
+    }));
 }

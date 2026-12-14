@@ -8,16 +8,16 @@ import { ArrowDown, ArrowUp, Wallet, WalletCards } from '@/components/ui/icons';
 import type { IconComponent } from '@/components/ui/icons';
 import type { ApiDashboard } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
+import type { FeatureState } from '@/types/feature-state';
 
 import { useWalletFormatting } from './useWalletFormatting';
-import type { LoadState } from './wallet-model';
 
 interface WalletsSummaryProps {
     total: number;
     walletCount: number;
     isWalletsReady: boolean;
     isWalletsLoading: boolean;
-    summaryState: LoadState<ApiDashboard>;
+    summaryState: FeatureState<ApiDashboard>;
     onRetry: () => void;
 }
 

@@ -1,13 +1,10 @@
 {
     "Navigation": {
-        "designSystem": "Sistema visuale",
-        "brandTagline": "Le tue finanze, più semplici",
         "dashboard": "Dashboard",
         "home": "Home",
         "more": "Altro",
         "wallets": "Portafogli",
         "transactions": "Movimenti",
-        "reports": "Report",
         "primaryNavigation": "Navigazione principale",
         "navigationDescription": "Scegli un'area di Money Gestor.",
         "openNavigation": "Apri navigazione",
@@ -33,7 +30,6 @@
         "logout": "Esci",
         "loggingOut": "Uscita in corso…",
         "logoutFailed": "Impossibile uscire. Riprova.",
-        "logoutSuccess": "Hai effettuato il logout.",
-        "sessionExpired": "La sessione è scaduta. Accedi di nuovo."
+        "logoutSuccess": "Hai effettuato il logout."
     }
 }

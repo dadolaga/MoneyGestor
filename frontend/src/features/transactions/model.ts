@@ -1,10 +1,8 @@
 export interface TransactionViewModel {
     id: number;
-    description?: string;
-    date?: string;
-    typeName?: string;
-    walletName?: string;
-    destinationWalletName?: string;
+    description: string | null;
+    date: string;
+    walletName: string;
     value: number;
     isTransfer: boolean;
 }

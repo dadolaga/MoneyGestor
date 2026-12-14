@@ -26,7 +26,7 @@ export function WalletsPreview({ state, labels, formatMoney }: WalletsPreviewPro
                                 <div className="flex min-w-0 items-center gap-3">
                                     <span
                                         className="size-3 shrink-0 rounded-full border border-border"
-                                        style={{ backgroundColor: wallet.color ?? 'transparent' }}
+                                        style={{ backgroundColor: wallet.color }}
                                     />
                                     <div className="min-w-0">
                                         <p className="m-0 truncate font-medium">{wallet.name}</p>

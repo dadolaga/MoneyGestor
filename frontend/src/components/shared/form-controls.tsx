@@ -75,8 +75,9 @@ export function InputField<T extends FieldValues>({
                 {...fieldAriaProps(id, error, description)}
                 onChange={(event) => field.onChange(event.target.value)}
                 onBlur={() => {
-                    if (kind === 'amount') {
-                        const amount = parseLocalizedAmount(String(field.value ?? ''), locale ?? 'en');
+                    // A number is already normalized: parsing it again could read its decimals as thousands.
+                    if (kind === 'amount' && typeof field.value === 'string') {
+                        const amount = parseLocalizedAmount(field.value, locale ?? 'en');
                         if (amount !== undefined) field.onChange(amount);
                     }
                     field.onBlur();

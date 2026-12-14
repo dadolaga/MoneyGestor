@@ -106,7 +106,7 @@ function WalletTableRow({ wallet, onSelect, onEdit, onDelete }: WalletTableRowPr
                         size="icon"
                         className="size-8"
                         aria-label={t('actions.infoFor', { name: wallet.name })}
-                        title={t('actions.info')}
+                        title={t('actions.infoFor', { name: wallet.name })}
                         onClick={() => onSelect(wallet)}
                     >
                         <Info aria-hidden="true" className="size-4.5" />

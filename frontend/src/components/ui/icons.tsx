@@ -1,8 +1,10 @@
 import type { ComponentType, HTMLAttributes } from 'react';
 
-import { Icon } from '@iconify/react';
+import { Icon } from '@iconify/react/offline';
 
 import { cn } from '@/lib/utils';
+
+import { iconData } from './icon-data';
 
 type IconComponentProps = HTMLAttributes<HTMLSpanElement> & {
     strokeWidth?: number | string;
@@ -10,14 +12,14 @@ type IconComponentProps = HTMLAttributes<HTMLSpanElement> & {
 
 export type IconComponent = ComponentType<IconComponentProps>;
 
-function createIcon(icon: string, displayName: string): IconComponent {
+function createIcon(icon: keyof typeof iconData, displayName: string): IconComponent {
     const IconComponent = ({ className, strokeWidth, ...props }: IconComponentProps) => (
         <span
             {...props}
             className={cn('inline-flex items-center justify-center shrink-0', className)}
             role={props['aria-label'] === undefined ? undefined : 'img'}
         >
-            <Icon aria-hidden="true" className="size-full" icon={icon} strokeWidth={strokeWidth} />
+            <Icon aria-hidden="true" className="size-full" icon={iconData[icon]} strokeWidth={strokeWidth} />
         </span>
     );
     IconComponent.displayName = displayName;
@@ -27,14 +29,12 @@ function createIcon(icon: string, displayName: string): IconComponent {
 export const AlertCircle = createIcon('lucide:circle-alert', 'AlertCircle');
 export const AtSign = createIcon('lucide:at-sign', 'AtSign');
 export const ArrowDown = createIcon('lucide:arrow-down', 'ArrowDown');
-export const ArrowDownLeft = createIcon('lucide:arrow-down-left', 'ArrowDownLeft');
 export const ArrowLeft = createIcon('lucide:arrow-left', 'ArrowLeft');
 export const ArrowLeftRight = createIcon('lucide:arrow-left-right', 'ArrowLeftRight');
 export const ArrowRight = createIcon('lucide:arrow-right', 'ArrowRight');
 export const ArrowRightLeft = createIcon('lucide:arrow-right-left', 'ArrowRightLeft');
 export const ArrowUp = createIcon('lucide:arrow-up', 'ArrowUp');
 export const ArrowUpDown = createIcon('lucide:arrow-up-down', 'ArrowUpDown');
-export const ArrowUpRight = createIcon('lucide:arrow-up-right', 'ArrowUpRight');
 export const Banknote = createIcon('lucide:banknote', 'Banknote');
 export const BarChart3 = createIcon('lucide:chart-no-axes-column', 'BarChart3');
 export const Bell = createIcon('lucide:bell', 'Bell');
@@ -47,16 +47,11 @@ export const Check = createIcon('lucide:check', 'Check');
 export const ChevronDown = createIcon('lucide:chevron-down', 'ChevronDown');
 export const ChevronLeft = createIcon('lucide:chevron-left', 'ChevronLeft');
 export const ChevronRight = createIcon('lucide:chevron-right', 'ChevronRight');
-export const ChevronUp = createIcon('lucide:chevron-up', 'ChevronUp');
 export const CircleDashed = createIcon('lucide:circle-dashed', 'CircleDashed');
-export const CircleDollarSign = createIcon('lucide:circle-dollar-sign', 'CircleDollarSign');
 export const CreditCard = createIcon('lucide:credit-card', 'CreditCard');
-export const EllipsisVertical = createIcon('lucide:ellipsis-vertical', 'EllipsisVertical');
 export const Eye = createIcon('lucide:eye', 'Eye');
 export const EyeOff = createIcon('lucide:eye-off', 'EyeOff');
 export const FileText = createIcon('lucide:file-text', 'FileText');
-export const Grid2X2 = createIcon('lucide:grid-2x2', 'Grid2X2');
-export const Inbox = createIcon('lucide:inbox', 'Inbox');
 export const Info = createIcon('ant-design:info-circle-outlined', 'Info');
 export const Landmark = createIcon('lucide:landmark', 'Landmark');
 export const LayoutDashboard = createIcon('lucide:layout-dashboard', 'LayoutDashboard');
@@ -101,4 +96,3 @@ export const Zap = createIcon('lucide:zap', 'Zap');
 export const Gamepad2 = createIcon('lucide:gamepad-2', 'Gamepad2');
 export const Car = createIcon('lucide:car', 'Car');
 export const Heart = createIcon('lucide:heart', 'Heart');
-export const Paperclip = createIcon('lucide:paperclip', 'Paperclip');

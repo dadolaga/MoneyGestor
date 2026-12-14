@@ -12,6 +12,7 @@ import { ArrowLeftRight, FileText, Plus, Tag, Wallet, X } from '@/components/ui/
 import { Input } from '@/components/ui/input';
 import { CategoryIcon } from '@/features/categories/category-display';
 import { useCalendarDateFormatting } from '@/hooks/useCalendarDateFormatting';
+import { useMoneyFormatter } from '@/hooks/useMoneyFormatter';
 import type { ApiTransactionType, ApiWallet } from '@/lib/api/client';
 import { parseLocalizedAmount } from '@/lib/money';
 import { cn } from '@/lib/utils';
@@ -47,6 +48,7 @@ export function TransactionDetailsFields({
     const tMobile = useTranslations('Movements.mobile');
     const locale = useLocale();
     const format = useFormatter();
+    const money = useMoneyFormatter();
     const { formatDate, formatMonth, formatWeekday } = useCalendarDateFormatting();
     const { control, getValues } = form;
     const [kind, sourceId, typeId, amount, destinationId] = useWatch({
@@ -64,7 +66,7 @@ export function TransactionDetailsFields({
         value: String(wallet.id),
         label: wallet.name,
         icon: <Wallet />,
-        detail: format.number(wallet.currentValue, { style: 'currency', currency: 'EUR' }),
+        detail: money(wallet.currentValue),
     }));
     const destinationOptions = walletOptions.filter((wallet) => wallet.value !== sourceId);
     const rules = {
@@ -342,10 +344,7 @@ export function TransactionDetailsFields({
                                 {!isTransfer && category ? ` · ${category.name}` : ''}
                             </span>
                             <strong className="text-3xl tabular-nums">
-                                {format.number(parseLocalizedAmount(amount, locale) ?? 0, {
-                                    style: 'currency',
-                                    currency: 'EUR',
-                                })}
+                                {money(parseLocalizedAmount(amount, locale) ?? 0)}
                             </strong>
                             <span className="flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
                                 <Wallet aria-hidden="true" className="size-4" />

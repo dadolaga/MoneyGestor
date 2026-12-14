@@ -8,7 +8,6 @@ import { AppHeader } from '@/components/app/app-header';
 import { Button } from '@/components/ui/button';
 import {
     ArrowLeftRight,
-    BarChart3,
     Ellipsis,
     FileText,
     House,
@@ -22,7 +21,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 
 type NavigationItem = {
-    href: '/dashboard' | '/dashboard/wallet' | '/dashboard/transaction' | '/dashboard/not_implemented';
+    href: '/dashboard' | '/dashboard/wallet' | '/dashboard/transaction';
     icon: typeof LayoutDashboard;
     label: string;
 };
@@ -37,7 +36,6 @@ export function AppShell({ showGlobalSearch, children }: { showGlobalSearch?: bo
         { href: '/dashboard', icon: LayoutDashboard, label: t('dashboard') },
         { href: '/dashboard/wallet', icon: Wallet, label: t('wallets') },
         { href: '/dashboard/transaction', icon: ArrowLeftRight, label: t('transactions') },
-        { href: '/dashboard/not_implemented', icon: BarChart3, label: t('reports') },
     ];
     const mobileNavigation: NavigationItem[] = navigation
         .filter(({ href }) => href === '/dashboard' || href === '/dashboard/transaction').map((item) => ({

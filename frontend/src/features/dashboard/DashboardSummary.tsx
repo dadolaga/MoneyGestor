@@ -1,13 +1,15 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Area, AreaChart, ResponsiveContainer } from 'recharts';
 
 import { Card } from '@/components/ui/card';
 import { ArrowDown, ArrowUp, ChartNoAxesColumnIncreasing, TrendingDown, TrendingUp, Wallet } from '@/components/ui/icons';
 import { useTransactionFormatting } from '@/features/transactions/useTransactionFormatting';
 import type { TransactionOverview } from '@/lib/api/client';
 import { cn } from '@/lib/utils';
+
+const Sparkline = dynamic(() => import('@/components/shared/sparkline').then((module) => module.Sparkline), { ssr: false });
 
 interface DashboardSummaryProps {
     overview?: TransactionOverview;
@@ -65,11 +67,7 @@ export function DashboardSummary({ overview, total, periodLoading, walletsLoadin
                             </div>
                             {key !== 'wealth' && !!series && !loading && (
                                 <div className="hidden h-11 w-16 shrink-0 min-[1650px]:block" aria-hidden="true">
-                                    <ResponsiveContainer width="100%" height="100%">
-                                        <AreaChart data={series}>
-                                            <Area dataKey={key} type="monotone" stroke={color} fill={color} fillOpacity={0.12} strokeWidth={1.5} isAnimationActive={false} />
-                                        </AreaChart>
-                                    </ResponsiveContainer>
+                                    <Sparkline data={series} dataKey={key} color={color} strokeWidth={1.5} />
                                 </div>
                             )}
                         </div>

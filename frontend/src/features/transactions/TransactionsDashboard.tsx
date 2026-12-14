@@ -38,7 +38,7 @@ export function TransactionsDashboard() {
     };
 
     function savedHandler() {
-        dashboard.retryHandler();
+        dashboard.reloadHandler();
         notify.success(t(editing ? 'editor.updated' : 'editor.created'));
     }
 
@@ -58,7 +58,7 @@ export function TransactionsDashboard() {
         try {
             await apiClient.deleteTransaction(row.id);
             setDeleting(undefined);
-            dashboard.retryHandler();
+            dashboard.reloadHandler();
             notify.success(t('editor.deleted'));
         } catch (cause) {
             setDeleteError(t(cause instanceof ApiProblemError && cause.status === 401 ? 'editor.signInAgain' : 'editor.deleteFailed'));
@@ -130,7 +130,6 @@ export function TransactionsDashboard() {
                 >
                     <TransactionCategoriesCard {...analytics} types={types} />
                     <TransactionWeeklyCard {...analytics} />
-                    {/* <TransactionsRecent rows={recent} loading={summaryLoading} failed={analytics.failed} {...actions} /> */}
                 </aside>
             </div>
             <ConfirmDeleteDialog
